@@ -4,19 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## External documentation
 
-Full project history, sprint summaries, bug reports, test cases, and agent configs
-live **outside the repo** at:
+**This is the stock-analyser project.** At the start of every session, before taking
+any action, read the project summary at:
+
+```
+C:\Users\VladimeriKobakhidze\Desktop\Claude\stock-analyser-docs\PROJECT.md
+```
+
+That file contains the full architecture, sprint history, all API endpoints, known
+quirks, and a map of every other doc. It is the single source of truth for project
+context — always read it first.
+
+Other docs in the same folder:
 
 ```
 C:\Users\VladimeriKobakhidze\Desktop\Claude\stock-analyser-docs\
-  PROJECT.md          ← start here — full project summary and all changes
+  PROJECT.md          ← READ THIS FIRST every session
   PIPELINE.md         ← agent pipeline runner config
   agents/             ← Claude agent persona definitions
   bugs/               ← BUG-001 through BUG-015 reports
   docs/               ← requirements and test cases
 ```
-
-Read `PROJECT.md` first when onboarding to this codebase.
 
 ## Commands
 
