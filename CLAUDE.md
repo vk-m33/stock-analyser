@@ -2,6 +2,22 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## External documentation
+
+Full project history, sprint summaries, bug reports, test cases, and agent configs
+live **outside the repo** at:
+
+```
+C:\Users\VladimeriKobakhidze\Desktop\Claude\stock-analyser-docs\
+  PROJECT.md          ← start here — full project summary and all changes
+  PIPELINE.md         ← agent pipeline runner config
+  agents/             ← Claude agent persona definitions
+  bugs/               ← BUG-001 through BUG-015 reports
+  docs/               ← requirements and test cases
+```
+
+Read `PROJECT.md` first when onboarding to this codebase.
+
 ## Commands
 
 ### Frontend (run from `stock-analyser/`)
