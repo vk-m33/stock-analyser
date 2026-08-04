@@ -72,16 +72,6 @@ User selects ticker
 - **No API keys**: the backend requires no credentials. The `.env.example` is a placeholder only.
 - **CORS**: restricted to `http://localhost:5173` and `tauri://localhost`. Do not open to `*`.
 
-## Agent Team
-
-Three specialised agents live in `.claude/agents/`:
-
-| Agent | Scope |
-|---|---|
-| `backend-dev` | `backend/` — FastAPI routers, services, yfinance |
-| `frontend-dev` | `src/` — React components, hooks, context |
-| `tauri-integrator` | `src-tauri/`, sidecar packaging, vite.config.js |
-
 ## Commit Style
 
 Do **not** add `Co-Authored-By:` trailers to commits in this repo.
