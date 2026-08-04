@@ -1,23 +1,17 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { secureGet, secureSet } from '../utils/secureStorage'
 
 const PortfolioContext = createContext(null)
 const STORAGE_KEY = 'stock-portfolio'
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
-  }
-}
-
-function persist(positions) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(positions))
-}
-
 export function PortfolioProvider({ children }) {
-  const [portfolio, setPortfolio] = useState(load)
+  const [portfolio, setPortfolio] = useState([])
+
+  useEffect(() => {
+    secureGet(STORAGE_KEY, []).then((v) => {
+      setPortfolio(Array.isArray(v) ? v : [])
+    })
+  }, [])
 
   const addPosition = useCallback((ticker, shares, entryPrice) => {
     const t = ticker.toUpperCase().trim()
@@ -26,7 +20,7 @@ export function PortfolioProvider({ children }) {
       const next = existing
         ? prev.map((p) => p.ticker === t ? { ...p, shares: Number(shares), entryPrice: Number(entryPrice) } : p)
         : [...prev, { ticker: t, shares: Number(shares), entryPrice: Number(entryPrice) }]
-      persist(next)
+      secureSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -34,7 +28,7 @@ export function PortfolioProvider({ children }) {
   const removePosition = useCallback((ticker) => {
     setPortfolio((prev) => {
       const next = prev.filter((p) => p.ticker !== ticker)
-      persist(next)
+      secureSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -44,7 +38,7 @@ export function PortfolioProvider({ children }) {
       const next = prev.map((p) =>
         p.ticker === ticker ? { ...p, shares: Number(shares), entryPrice: Number(entryPrice) } : p
       )
-      persist(next)
+      secureSet(STORAGE_KEY, next)
       return next
     })
   }, [])

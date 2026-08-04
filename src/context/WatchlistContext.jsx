@@ -1,32 +1,27 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { secureGet, secureSet } from '../utils/secureStorage'
 
 const WatchlistContext = createContext(null)
-
 const STORAGE_KEY = 'stock-watchlist'
-
-function loadWatchlist() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : ['AAPL', 'MSFT', 'GOOGL', 'TSLA', 'NVDA']
-  } catch {
-    return ['AAPL', 'MSFT', 'GOOGL', 'TSLA', 'NVDA']
-  }
-}
+const DEFAULTS = ['AAPL', 'MSFT', 'GOOGL', 'TSLA', 'NVDA']
 
 export function WatchlistProvider({ children }) {
-  const [watchlist, setWatchlist] = useState(loadWatchlist)
+  const [watchlist, setWatchlist] = useState(DEFAULTS)
+  const [ready, setReady] = useState(false)
 
-  const save = (next) => {
-    setWatchlist(next)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-  }
+  useEffect(() => {
+    secureGet(STORAGE_KEY, DEFAULTS).then((v) => {
+      setWatchlist(Array.isArray(v) ? v : DEFAULTS)
+      setReady(true)
+    })
+  }, [])
 
   const add = useCallback((ticker) => {
     const t = ticker.toUpperCase().trim()
     setWatchlist((prev) => {
       if (prev.includes(t)) return prev
       const next = [...prev, t]
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      secureSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -34,17 +29,18 @@ export function WatchlistProvider({ children }) {
   const remove = useCallback((ticker) => {
     setWatchlist((prev) => {
       const next = prev.filter((t) => t !== ticker)
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      secureSet(STORAGE_KEY, next)
       return next
     })
   }, [])
 
   const reorder = useCallback((newOrder) => {
-    save(newOrder)
+    setWatchlist(newOrder)
+    secureSet(STORAGE_KEY, newOrder)
   }, [])
 
   return (
-    <WatchlistContext.Provider value={{ watchlist, add, remove, reorder }}>
+    <WatchlistContext.Provider value={{ watchlist, add, remove, reorder, ready }}>
       {children}
     </WatchlistContext.Provider>
   )

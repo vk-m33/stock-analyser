@@ -1,11 +1,32 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator'
 
 const host = process.env.TAURI_DEV_HOST
+const isProd = process.env.NODE_ENV === 'production'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    isProd && obfuscatorPlugin({
+      options: {
+        compact: true,
+        controlFlowFlattening: true,
+        controlFlowFlatteningThreshold: 0.5,
+        deadCodeInjection: false,
+        identifierNamesGenerator: 'hexadecimal',
+        renameGlobals: false,
+        selfDefending: true,
+        stringArray: true,
+        stringArrayEncoding: ['base64'],
+        stringArrayThreshold: 0.75,
+        transformObjectKeys: true,
+        unicodeEscapeSequence: false,
+      },
+    }),
+  ].filter(Boolean),
   base: process.env.VITE_BASE_PATH || '/',
   clearScreen: false,
   server: {
