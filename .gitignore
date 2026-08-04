@@ -16,3 +16,8 @@ src-tauri/target/
 # Logs
 backend/uvicorn*.log
 vite.log
+
+# Desktop build artifacts
+src-tauri/binaries/
+src-tauri/target/
+backend/build/

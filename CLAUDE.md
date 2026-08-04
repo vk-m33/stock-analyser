@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 any action, read the project summary at:
 
 ```
-C:\Users\VladimeriKobakhidze\Desktop\Claude\stock-analyser-docs\PROJECT.md
+%USERPROFILE%\Desktop\Claude\stock-analyser-docs\PROJECT.md
 ```
 
 That file contains the full architecture, sprint history, all API endpoints, known
@@ -18,7 +18,7 @@ context — always read it first.
 Other docs in the same folder:
 
 ```
-C:\Users\VladimeriKobakhidze\Desktop\Claude\stock-analyser-docs\
+%USERPROFILE%\Desktop\Claude\stock-analyser-docs\
   PROJECT.md          ← READ THIS FIRST every session
   PIPELINE.md         ← agent pipeline runner config
   agents/             ← Claude agent persona definitions
