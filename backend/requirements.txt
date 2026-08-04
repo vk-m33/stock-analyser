@@ -1,0 +1,8 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.6
+yfinance>=1.5.0
+curl_cffi>=0.7.0
+pydantic>=2.10.0
+finnhub-python>=2.4.0
+pytz>=2024.1
+keyring>=25.0.0
