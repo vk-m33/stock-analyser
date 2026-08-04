@@ -8,12 +8,12 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .setup(|_app| {
+        .setup(|app| {
             // In release builds, spawn the compiled Python backend sidecar.
             // In dev builds the backend is started manually (`uvicorn main:app --port 8002`).
             #[cfg(not(debug_assertions))]
             {
-                let handle = _app.handle().clone();
+                let handle = app.handle().clone();
 
                 let sidecar = handle
                     .shell()
