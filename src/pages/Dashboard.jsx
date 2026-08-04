@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
 import { useWatchlist } from '../context/WatchlistContext'
 import { useStockData } from '../hooks/useStockData'
@@ -52,11 +53,19 @@ export default function Dashboard() {
       {/* Navbar */}
       <header className="sticky top-0 z-40 bg-gray-900/80 backdrop-blur border-b border-gray-800">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <svg className="w-6 h-6 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-            </svg>
-            <span className="text-base font-bold tracking-tight">Stock Analyser</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <svg className="w-6 h-6 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              <span className="text-base font-bold tracking-tight">Stock Analyser</span>
+            </div>
+            <Link
+              to="/portfolio"
+              className="text-sm text-gray-400 hover:text-indigo-400 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-800 font-medium"
+            >
+              Portfolio
+            </Link>
           </div>
           <SearchBar onSelect={setTicker} />
           <button

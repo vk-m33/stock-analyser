@@ -57,7 +57,7 @@ export default function MetricsGrid({ info, analyst }) {
       <Metric label="52W Low" value={fmtCurrency(info.week52Low)} />
       <Metric label="Beta" value={fmt(info.beta)} />
       <Metric label="Div. Yield" value={info.dividendYield != null ? `${Number(info.dividendYield).toFixed(2)}%` : 'N/A'} />
-      {analyst && (
+      {analyst && (analyst.recommendationMean != null || analyst.targetMeanPrice != null) && (
         <>
           <Metric label="Analyst Rating" value={
             <span className={recColor}>{recLabel}</span>

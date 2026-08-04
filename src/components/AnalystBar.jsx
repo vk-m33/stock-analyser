@@ -1,8 +1,20 @@
 export default function AnalystBar({ analyst }) {
   if (!analyst) return null
 
-  const rec = analyst.recommendationKey ?? ''
+  // ETFs and some small-caps have no analyst coverage
   const mean = analyst.recommendationMean
+  const hasData = mean != null || analyst.targetMeanPrice != null || (analyst.numberOfAnalystOpinions ?? 0) > 0
+
+  if (!hasData) {
+    return (
+      <div className="bg-gray-900 rounded-2xl border border-gray-800 px-5 py-4">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">Analyst Consensus</p>
+        </div>
+        <p className="text-sm text-gray-600">No analyst coverage available for this security.</p>
+      </div>
+    )
+  }
 
   // Yahoo Finance: 1 = Strong Buy, 2 = Buy, 3 = Hold, 4 = Sell, 5 = Strong Sell
   const pct = mean != null ? ((5 - mean) / 4) * 100 : null
