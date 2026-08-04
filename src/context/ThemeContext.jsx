@@ -15,6 +15,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
+    // Theme key is intentionally plain-text — it's non-sensitive UI preference, not user data
     localStorage.setItem('stock-theme', theme)
   }, [theme])
 

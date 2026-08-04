@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
-import { secureGet, secureSet } from '../utils/secureStorage'
+import { obfuscatedGet, obfuscatedSet } from '../utils/secureStorage'
 
 const WatchlistContext = createContext(null)
 const STORAGE_KEY = 'stock-watchlist'
@@ -10,7 +10,7 @@ export function WatchlistProvider({ children }) {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    secureGet(STORAGE_KEY, DEFAULTS).then((v) => {
+    obfuscatedGet(STORAGE_KEY, DEFAULTS).then((v) => {
       setWatchlist(Array.isArray(v) ? v : DEFAULTS)
       setReady(true)
     })
@@ -21,7 +21,7 @@ export function WatchlistProvider({ children }) {
     setWatchlist((prev) => {
       if (prev.includes(t)) return prev
       const next = [...prev, t]
-      secureSet(STORAGE_KEY, next)
+      obfuscatedSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -29,14 +29,14 @@ export function WatchlistProvider({ children }) {
   const remove = useCallback((ticker) => {
     setWatchlist((prev) => {
       const next = prev.filter((t) => t !== ticker)
-      secureSet(STORAGE_KEY, next)
+      obfuscatedSet(STORAGE_KEY, next)
       return next
     })
   }, [])
 
   const reorder = useCallback((newOrder) => {
     setWatchlist(newOrder)
-    secureSet(STORAGE_KEY, newOrder)
+    obfuscatedSet(STORAGE_KEY, newOrder)
   }, [])
 
   return (

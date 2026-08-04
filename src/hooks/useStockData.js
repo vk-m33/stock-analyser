@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 
-const API = ''
-const POLL_INTERVAL_MS = 60_000
+const POLL_MS = 60_000
 
 export function useStockData(ticker, period = '6mo') {
   const [data, setData] = useState(null)
@@ -20,7 +19,7 @@ export function useStockData(ticker, period = '6mo') {
     setError(null)
     try {
       const res = await fetch(
-        `${API}/api/stock/${encodeURIComponent(ticker)}?period=${period}`,
+        `/api/stock/${encodeURIComponent(ticker)}?period=${period}`,
         { signal },
       )
       if (!res.ok) {
@@ -48,7 +47,7 @@ export function useStockData(ticker, period = '6mo') {
     }
 
     run()
-    const id = setInterval(run, POLL_INTERVAL_MS)
+    const id = setInterval(run, POLL_MS)
     return () => {
       controller.abort()
       clearInterval(id)

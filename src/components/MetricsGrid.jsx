@@ -1,23 +1,11 @@
-function fmt(val, prefix = '', suffix = '', decimals = 2) {
-  if (val == null) return '—'
-  const n = Number(val)
-  if (!isFinite(n)) return '—'
-  return `${prefix}${n.toFixed(decimals)}${suffix}`
-}
+import { fmtUSD, fmtLarge, fmtFixed } from '../utils/format'
 
-function fmtLarge(val) {
-  if (val == null) return '—'
-  const n = Number(val)
-  if (!isFinite(n)) return '—'
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
-  return `$${n.toFixed(0)}`
-}
-
-function fmtCurrency(val) {
-  if (val == null) return '—'
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(val)
+const REC_LABELS = {
+  strongBuy: 'Strong Buy',
+  buy: 'Buy',
+  hold: 'Hold',
+  sell: 'Sell',
+  strongSell: 'Strong Sell',
 }
 
 function Metric({ label, value }) {
@@ -29,41 +17,33 @@ function Metric({ label, value }) {
   )
 }
 
-const REC_LABELS = {
-  strong_buy: 'Strong Buy',
-  buy: 'Buy',
-  hold: 'Hold',
-  sell: 'Sell',
-  strong_sell: 'Strong Sell',
-}
-
 export default function MetricsGrid({ info, analyst }) {
   if (!info) return null
 
   const recKey = analyst?.recommendationKey
   const recLabel = recKey ? (REC_LABELS[recKey] ?? recKey) : '—'
   const recColor =
-    recKey === 'buy' || recKey === 'strong_buy' ? 'text-emerald-400' :
-    recKey === 'sell' || recKey === 'strong_sell' ? 'text-red-400' :
+    recKey === 'buy' || recKey === 'strongBuy' ? 'text-emerald-400' :
+    recKey === 'sell' || recKey === 'strongSell' ? 'text-red-400' :
     'text-amber-400'
+
+  const hasAnalyst = analyst && (analyst.recommendationMean != null || analyst.targetMeanPrice != null)
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
       <Metric label="Market Cap" value={fmtLarge(info.marketCap)} />
-      <Metric label="Trailing P/E" value={fmt(info.trailingPE, '', 'x')} />
-      <Metric label="Forward P/E" value={fmt(info.forwardPE, '', 'x')} />
-      <Metric label="EPS (TTM)" value={fmtCurrency(info.eps)} />
-      <Metric label="52W High" value={fmtCurrency(info.week52High)} />
-      <Metric label="52W Low" value={fmtCurrency(info.week52Low)} />
-      <Metric label="Beta" value={fmt(info.beta)} />
+      <Metric label="Trailing P/E" value={fmtFixed(info.trailingPE, '', 'x')} />
+      <Metric label="Forward P/E" value={fmtFixed(info.forwardPE, '', 'x')} />
+      <Metric label="EPS (TTM)" value={fmtUSD(info.eps)} />
+      <Metric label="52W High" value={fmtUSD(info.week52High)} />
+      <Metric label="52W Low" value={fmtUSD(info.week52Low)} />
+      <Metric label="Beta" value={fmtFixed(info.beta)} />
       <Metric label="Div. Yield" value={info.dividendYield != null ? `${Number(info.dividendYield).toFixed(2)}%` : 'N/A'} />
-      {analyst && (analyst.recommendationMean != null || analyst.targetMeanPrice != null) && (
+      {hasAnalyst && (
         <>
-          <Metric label="Analyst Rating" value={
-            <span className={recColor}>{recLabel}</span>
-          } />
-          <Metric label="Price Target" value={fmtCurrency(analyst.targetMeanPrice)} />
-          <Metric label="Target High" value={fmtCurrency(analyst.targetHighPrice)} />
+          <Metric label="Analyst Rating" value={<span className={recColor}>{recLabel}</span>} />
+          <Metric label="Price Target" value={fmtUSD(analyst.targetMeanPrice)} />
+          <Metric label="Target High" value={fmtUSD(analyst.targetHighPrice)} />
           <Metric label="# Analysts" value={analyst.numberOfAnalystOpinions ?? '—'} />
         </>
       )}

@@ -2,7 +2,6 @@ import math
 import yfinance as yf
 from fastapi import HTTPException
 
-
 VALID_TICKER_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-^")
 _ALLOWED_PERIODS = {"1mo", "3mo", "6mo", "1y", "2y"}
 
@@ -18,8 +17,16 @@ def _validate(ticker: str) -> str:
 
 def _check_period(period: str) -> None:
     if period not in _ALLOWED_PERIODS:
-        allowed = "1mo, 3mo, 6mo, 1y, 2y"
-        raise HTTPException(status_code=400, detail=f"Invalid period. Allowed: {allowed}")
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid period. Allowed: {', '.join(sorted(_ALLOWED_PERIODS))}",
+        )
+
+
+def _safe(info: dict, key: str, default=None):
+    """Return info[key] if present and not None, else default."""
+    v = info.get(key, default)
+    return v if v is not None else default
 
 
 def _fetch_info(tk) -> dict:
@@ -27,7 +34,7 @@ def _fetch_info(tk) -> dict:
         info = tk.info
     except Exception:
         raise HTTPException(status_code=502, detail="Market data unavailable")
-    # yfinance 1.5.x returns a sparse stub dict for unknown tickers instead of raising
+    # yfinance 1.5.x returns a sparse stub for unknown tickers instead of raising
     if not info.get("quoteType") and not info.get("symbol"):
         raise HTTPException(status_code=404, detail="Ticker not found")
     return info
@@ -40,7 +47,7 @@ def _fetch_history(tk, t: str, period: str) -> list[dict]:
         raise HTTPException(status_code=502, detail="Market data unavailable")
     if df.empty:
         raise HTTPException(status_code=404, detail=f"No data found for {t}")
-    # Drop incomplete rows (e.g. today's partial session) — NaN in OHLC breaks JSON serialisation.
+    # Drop rows with NaN OHLC — partial sessions break JSON serialisation
     df = df.dropna(subset=["Open", "High", "Low", "Close"])
     return [
         {
@@ -56,44 +63,38 @@ def _fetch_history(tk, t: str, period: str) -> list[dict]:
 
 
 def _build_info(t: str, info: dict) -> dict:
-    def safe(key, default=None):
-        v = info.get(key, default)
-        return v if v is not None else default
-
+    s = lambda k, d=None: _safe(info, k, d)  # noqa: E731
     return {
         "ticker": t,
-        "name": safe("longName") or safe("shortName") or t,
-        "sector": safe("sector"),
-        "industry": safe("industry"),
-        "currency": safe("currency", "USD"),
-        "currentPrice": safe("currentPrice") or safe("regularMarketPrice"),
-        "previousClose": safe("previousClose"),
-        "marketCap": safe("marketCap"),
-        "trailingPE": safe("trailingPE"),
-        "forwardPE": safe("forwardPE"),
-        "eps": safe("trailingEps"),
-        "week52High": safe("fiftyTwoWeekHigh"),
-        "week52Low": safe("fiftyTwoWeekLow"),
-        "avgVolume": safe("averageVolume"),
-        "dividendYield": safe("dividendYield"),
-        "beta": safe("beta"),
-        "description": safe("longBusinessSummary"),
+        "name": s("longName") or s("shortName") or t,
+        "sector": s("sector"),
+        "industry": s("industry"),
+        "currency": s("currency", "USD"),
+        "currentPrice": s("currentPrice") or s("regularMarketPrice"),
+        "previousClose": s("previousClose"),
+        "marketCap": s("marketCap"),
+        "trailingPE": s("trailingPE"),
+        "forwardPE": s("forwardPE"),
+        "eps": s("trailingEps"),
+        "week52High": s("fiftyTwoWeekHigh"),
+        "week52Low": s("fiftyTwoWeekLow"),
+        "avgVolume": s("averageVolume"),
+        "dividendYield": s("dividendYield"),
+        "beta": s("beta"),
+        "description": s("longBusinessSummary"),
     }
 
 
 def _build_analyst(t: str, info: dict) -> dict:
-    def safe(key, default=None):
-        v = info.get(key, default)
-        return v if v is not None else default
-
+    s = lambda k, d=None: _safe(info, k, d)  # noqa: E731
     return {
         "ticker": t,
-        "recommendationKey": safe("recommendationKey"),
-        "recommendationMean": safe("recommendationMean"),
-        "targetMeanPrice": safe("targetMeanPrice"),
-        "targetHighPrice": safe("targetHighPrice"),
-        "targetLowPrice": safe("targetLowPrice"),
-        "numberOfAnalystOpinions": safe("numberOfAnalystOpinions"),
+        "recommendationKey": s("recommendationKey"),
+        "recommendationMean": s("recommendationMean"),
+        "targetMeanPrice": s("targetMeanPrice"),
+        "targetHighPrice": s("targetHighPrice"),
+        "targetLowPrice": s("targetLowPrice"),
+        "numberOfAnalystOpinions": s("numberOfAnalystOpinions"),
     }
 
 
@@ -105,14 +106,12 @@ def get_history(ticker: str, period: str = "6mo") -> list[dict]:
 
 def get_info(ticker: str) -> dict:
     t = _validate(ticker)
-    info = _fetch_info(yf.Ticker(t))
-    return _build_info(t, info)
+    return _build_info(t, _fetch_info(yf.Ticker(t)))
 
 
 def get_analyst(ticker: str) -> dict:
     t = _validate(ticker)
-    info = _fetch_info(yf.Ticker(t))
-    return _build_analyst(t, info)
+    return _build_analyst(t, _fetch_info(yf.Ticker(t)))
 
 
 def get_combined(ticker: str, period: str = "6mo") -> dict:
@@ -120,10 +119,9 @@ def get_combined(ticker: str, period: str = "6mo") -> dict:
     t = _validate(ticker)
     _check_period(period)
     tk = yf.Ticker(t)
-    history = _fetch_history(tk, t, period)
     info = _fetch_info(tk)
     return {
-        "history": history,
+        "history": _fetch_history(tk, t, period),
         "info": _build_info(t, info),
         "analyst": _build_analyst(t, info),
     }

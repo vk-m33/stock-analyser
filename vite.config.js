@@ -27,6 +27,16 @@ export default defineConfig({
       },
     }),
   ].filter(Boolean),
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-recharts': ['recharts'],
+        },
+      },
+    },
+  },
   base: process.env.VITE_BASE_PATH || '/',
   clearScreen: false,
   server: {
