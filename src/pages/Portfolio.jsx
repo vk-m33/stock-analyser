@@ -161,7 +161,9 @@ export default function Portfolio() {
                       <td className="px-4 py-3 text-right text-white font-semibold">
                         {row.currentPrice != null ? fmtUSD(row.currentPrice) : <span className="text-gray-600 text-xs">loading…</span>}
                       </td>
-                      <td className="px-4 py-3 text-right text-gray-300">{fmtUSD(row.currentValue)}</td>
+                      <td className="px-4 py-3 text-right text-gray-300">
+                        {row.currentValue != null ? fmtUSD(row.currentValue) : <span className="text-gray-600 text-xs">loading…</span>}
+                      </td>
                       <PnlCell value={row.pnl} pct={row.pnlPct} />
                       <PnlCell value={row.dayChange} pct={null} />
                       <td className="px-4 py-3 text-right">

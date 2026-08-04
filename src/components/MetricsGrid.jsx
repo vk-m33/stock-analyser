@@ -1,11 +1,11 @@
 import { fmtUSD, fmtLarge, fmtFixed } from '../utils/format'
 
 const REC_LABELS = {
-  strong_buy: 'Strong Buy',
+  strongBuy: 'Strong Buy',
   buy: 'Buy',
   hold: 'Hold',
   sell: 'Sell',
-  strong_sell: 'Strong Sell',
+  strongSell: 'Strong Sell',
 }
 
 function Metric({ label, value }) {
@@ -23,8 +23,8 @@ export default function MetricsGrid({ info, analyst }) {
   const recKey = analyst?.recommendationKey
   const recLabel = recKey ? (REC_LABELS[recKey] ?? recKey) : '—'
   const recColor =
-    recKey === 'buy' || recKey === 'strong_buy' ? 'text-emerald-400' :
-    recKey === 'sell' || recKey === 'strong_sell' ? 'text-red-400' :
+    recKey === 'buy' || recKey === 'strongBuy' ? 'text-emerald-400' :
+    recKey === 'sell' || recKey === 'strongSell' ? 'text-red-400' :
     'text-amber-400'
 
   const hasAnalyst = analyst && (analyst.recommendationMean != null || analyst.targetMeanPrice != null)

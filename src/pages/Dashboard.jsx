@@ -92,7 +92,7 @@ export default function Dashboard() {
             </>
           )}
 
-          {ticker && tab === 'live' && <IntradayChart ticker={ticker} info={info} />}
+          {ticker && tab === 'live' && <IntradayChart ticker={ticker} info={info} live={live} />}
         </main>
       </div>
     </div>

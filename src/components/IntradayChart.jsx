@@ -3,7 +3,6 @@ import {
   Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { useIntraday } from '../hooks/useIntraday'
-import { useLivePrice } from '../hooks/useLivePrice'
 import { fmtUSD, fmtVolume } from '../utils/format'
 import { AXIS_TICK, AXIS_PROPS } from './ChartPanel'
 
@@ -63,13 +62,12 @@ function LiveBadge({ isOpen }) {
   )
 }
 
-export default function IntradayChart({ ticker, info }) {
+export default function IntradayChart({ ticker, info, live }) {
   const { candles, loading, error } = useIntraday(ticker)
-  const live = useLivePrice(ticker)
 
   const prices = candles.flatMap((c) => [c.high, c.low]).filter((v) => v != null && isFinite(v))
-  const minPrice = prices.length ? Math.min(...prices) : 0
-  const maxPrice = prices.length ? Math.max(...prices) : 100
+  const minPrice = prices.length ? prices.reduce((a, b) => Math.min(a, b), prices[0]) : 0
+  const maxPrice = prices.length ? prices.reduce((a, b) => Math.max(a, b), prices[0]) : 100
   const padding = (maxPrice - minPrice) * 0.08 || 1
 
   const labelStep = Math.max(1, Math.floor(candles.length / 6))

@@ -42,16 +42,19 @@ def get_quote(ticker: str) -> dict:
         raise HTTPException(status_code=502, detail="Live quote unavailable")
     if not q or q.get("c") is None:
         raise HTTPException(status_code=404, detail="No quote data for ticker")
-    return {
-        "price": q["c"],
-        "change": q["d"],
-        "changePct": q["dp"],
-        "high": q["h"],
-        "low": q["l"],
-        "open": q["o"],
-        "previousClose": q["pc"],
-        "timestamp": q["t"],
-    }
+    try:
+        return {
+            "price":         q["c"],
+            "change":        q.get("d"),
+            "changePct":     q.get("dp"),
+            "high":          q.get("h"),
+            "low":           q.get("l"),
+            "open":          q.get("o"),
+            "previousClose": q.get("pc"),
+            "timestamp":     q.get("t"),
+        }
+    except Exception:
+        raise HTTPException(status_code=502, detail="Malformed quote response")
 
 
 def get_intraday(ticker: str) -> list[dict]:
@@ -79,17 +82,20 @@ def get_intraday(ticker: str) -> list[dict]:
     if not data or data.get("s") == "no_data":
         return []
 
-    candles = []
-    for ts, o, h, l, c, v in zip(
-        data["t"], data["o"], data["h"], data["l"], data["c"], data["v"]
-    ):
-        dt_et = datetime.fromtimestamp(ts, tz=_ET)
-        candles.append({
-            "time": dt_et.strftime("%H:%M"),
-            "open": round(float(o), 4),
-            "high": round(float(h), 4),
-            "low": round(float(l), 4),
-            "close": round(float(c), 4),
-            "volume": int(v),
-        })
-    return candles
+    try:
+        candles = []
+        for ts, o, h, l, c, v in zip(
+            data["t"], data["o"], data["h"], data["l"], data["c"], data["v"]
+        ):
+            dt_et = datetime.fromtimestamp(ts, tz=_ET)
+            candles.append({
+                "time":   dt_et.strftime("%H:%M"),
+                "open":   round(float(o), 4),
+                "high":   round(float(h), 4),
+                "low":    round(float(l), 4),
+                "close":  round(float(c), 4),
+                "volume": int(v),
+            })
+        return candles
+    except (KeyError, TypeError):
+        raise HTTPException(status_code=502, detail="Malformed intraday response")

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
 const POLL_MS = 5_000
 
@@ -12,18 +12,19 @@ export function usePortfolioQuotes(tickers) {
       return
     }
 
-    let cancelled = false
+    const controller = new AbortController()
+    const { signal } = controller
 
     const fetchAll = async () => {
       try {
         const results = await Promise.all(
           tickers.map((t) =>
-            fetch(`/api/stock/${encodeURIComponent(t)}/quote`)
+            fetch(`/api/stock/${encodeURIComponent(t)}/quote`, { signal })
               .then((r) => r.ok ? r.json() : null)
-              .catch(() => null)
+              .catch((e) => (e.name === 'AbortError' ? null : null))
           )
         )
-        if (cancelled) return
+        if (signal.aborted) return
         const map = new Map()
         tickers.forEach((t, i) => {
           if (results[i]) map.set(t, results[i])
@@ -37,7 +38,7 @@ export function usePortfolioQuotes(tickers) {
     fetchAll()
     const id = setInterval(fetchAll, POLL_MS)
     return () => {
-      cancelled = true
+      controller.abort()
       clearInterval(id)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

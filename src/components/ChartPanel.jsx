@@ -33,8 +33,8 @@ export default function ChartPanel({ history, info, period, onPeriodChange, live
   const data = history ?? []
 
   const closes = data.map((d) => d.close).filter((v) => v != null && isFinite(v))
-  const minPrice = closes.length ? Math.min(...closes) : 0
-  const maxPrice = closes.length ? Math.max(...closes) : 100
+  const minPrice = closes.length ? closes.reduce((a, b) => Math.min(a, b), closes[0]) : 0
+  const maxPrice = closes.length ? closes.reduce((a, b) => Math.max(a, b), closes[0]) : 100
   const padding = (maxPrice - minPrice) * 0.1 || 1
 
   const first = data[0]?.close ?? null

@@ -1,5 +1,7 @@
-// AES-256-GCM encrypted localStorage wrapper (Web Crypto API)
-// Key is derived via PBKDF2 — data is unreadable without the bundle's secret.
+// localStorage wrapper: AES-256-GCM via Web Crypto + PBKDF2.
+// NOTE: the passphrase is compiled into the bundle — this is obfuscation, not
+// true encryption. Data is protected from casual inspection; a determined reader
+// with access to the bundle can recover the key. Rename if expectations change.
 
 const _PASSPHRASE = 'sa-v1-7f3k9m2p-2024'
 const _SALT = new TextEncoder().encode('stock-analyser-v1')
@@ -24,7 +26,7 @@ async function _getKey() {
   return _key
 }
 
-export async function secureSet(storageKey, value) {
+export async function obfuscatedSet(storageKey, value) {
   try {
     const key = await _getKey()
     const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -40,7 +42,7 @@ export async function secureSet(storageKey, value) {
   }
 }
 
-export async function secureGet(storageKey, fallback = null) {
+export async function obfuscatedGet(storageKey, fallback = null) {
   try {
     const stored = localStorage.getItem(storageKey)
     if (!stored) return fallback
@@ -55,7 +57,7 @@ export async function secureGet(storageKey, fallback = null) {
     } catch {
       // legacy plain-text data — migrate it
       const parsed = JSON.parse(stored)
-      await secureSet(storageKey, parsed)
+      await obfuscatedSet(storageKey, parsed)
       return parsed
     }
   } catch {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
-import { secureGet, secureSet } from '../utils/secureStorage'
+import { obfuscatedGet, obfuscatedSet } from '../utils/secureStorage'
 
 const PortfolioContext = createContext(null)
 const STORAGE_KEY = 'stock-portfolio'
@@ -8,7 +8,7 @@ export function PortfolioProvider({ children }) {
   const [portfolio, setPortfolio] = useState([])
 
   useEffect(() => {
-    secureGet(STORAGE_KEY, []).then((v) => {
+    obfuscatedGet(STORAGE_KEY, []).then((v) => {
       setPortfolio(Array.isArray(v) ? v : [])
     })
   }, [])
@@ -20,7 +20,7 @@ export function PortfolioProvider({ children }) {
       const next = existing
         ? prev.map((p) => p.ticker === t ? { ...p, shares: Number(shares), entryPrice: Number(entryPrice) } : p)
         : [...prev, { ticker: t, shares: Number(shares), entryPrice: Number(entryPrice) }]
-      secureSet(STORAGE_KEY, next)
+      obfuscatedSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -28,7 +28,7 @@ export function PortfolioProvider({ children }) {
   const removePosition = useCallback((ticker) => {
     setPortfolio((prev) => {
       const next = prev.filter((p) => p.ticker !== ticker)
-      secureSet(STORAGE_KEY, next)
+      obfuscatedSet(STORAGE_KEY, next)
       return next
     })
   }, [])
@@ -38,7 +38,7 @@ export function PortfolioProvider({ children }) {
       const next = prev.map((p) =>
         p.ticker === ticker ? { ...p, shares: Number(shares), entryPrice: Number(entryPrice) } : p
       )
-      secureSet(STORAGE_KEY, next)
+      obfuscatedSet(STORAGE_KEY, next)
       return next
     })
   }, [])
