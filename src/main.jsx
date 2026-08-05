@@ -7,6 +7,7 @@ import { WatchlistProvider } from './context/WatchlistContext.jsx'
 import { PortfolioProvider } from './context/PortfolioContext.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Portfolio from './pages/Portfolio.jsx'
+import Landing from './pages/Landing.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -15,8 +16,9 @@ createRoot(document.getElementById('root')).render(
         <WatchlistProvider>
           <PortfolioProvider>
             <Routes>
-              <Route path="/portfolio" element={<Portfolio />} />
-              <Route path="/*" element={<Dashboard />} />
+              <Route path="/" element={<Landing />} />
+              <Route path="/app/portfolio" element={<Portfolio />} />
+              <Route path="/app/*" element={<Dashboard />} />
             </Routes>
           </PortfolioProvider>
         </WatchlistProvider>

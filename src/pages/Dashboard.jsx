@@ -42,7 +42,7 @@ export default function Dashboard() {
       <Navbar
         left={
           <Link
-            to="/portfolio"
+            to="/app/portfolio"
             className="text-sm text-gray-400 hover:text-indigo-400 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-800 font-medium"
           >
             Portfolio

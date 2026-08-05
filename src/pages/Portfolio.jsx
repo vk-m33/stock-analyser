@@ -115,7 +115,7 @@ export default function Portfolio() {
           </>
         }
         center={
-          <Link to="/" className="text-sm text-gray-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-800">
+          <Link to="/app" className="text-sm text-gray-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-800">
             ← Dashboard
           </Link>
         }
