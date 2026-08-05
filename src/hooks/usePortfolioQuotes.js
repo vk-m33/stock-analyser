@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { apiUrl } from '../utils/api'
 
 const POLL_MS = 5_000
 
@@ -19,7 +20,7 @@ export function usePortfolioQuotes(tickers) {
       try {
         const results = await Promise.all(
           tickers.map((t) =>
-            fetch(`/api/stock/${encodeURIComponent(t)}/quote`, { signal })
+            fetch(apiUrl(`/api/stock/${encodeURIComponent(t)}/quote`), { signal })
               .then((r) => r.ok ? r.json() : null)
               .catch((e) => (e.name === 'AbortError' ? null : null))
           )

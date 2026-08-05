@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { apiUrl } from '../utils/api'
 
 const POLL_MS = 60_000
 
@@ -19,7 +20,7 @@ export function useStockData(ticker, period = '6mo') {
     setError(null)
     try {
       const res = await fetch(
-        `/api/stock/${encodeURIComponent(ticker)}?period=${period}`,
+        apiUrl(`/api/stock/${encodeURIComponent(ticker)}?period=${period}`),
         { signal },
       )
       if (!res.ok) {

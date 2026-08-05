@@ -23,9 +23,10 @@ app = FastAPI(title="Stock Analyser API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",   # Vite dev
-        "tauri://localhost",       # Tauri production
+        "http://localhost:5173",
+        "tauri://localhost",
         "https://tauri.localhost",
+        "https://vk-m33.github.io",
     ],
     allow_methods=["GET"],
     allow_headers=["Content-Type", "Accept"],
