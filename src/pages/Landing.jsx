@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { apiUrl } from '../utils/api'
 
 const FEATURES = [
   {
@@ -69,6 +71,12 @@ const FEATURES = [
 const DOWNLOAD_URL = 'https://github.com/vk-m33/stock-analyser/releases/latest/download/Stock.Analyser_0.1.0_x64_en-US.msi'
 
 export default function Landing() {
+  // Wake the Render free-tier backend in the background so it's ready
+  // by the time the user clicks "Open in Browser".
+  useEffect(() => {
+    fetch(apiUrl('/health')).catch(() => {})
+  }, [])
+
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       {/* Nav */}
