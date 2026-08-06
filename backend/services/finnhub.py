@@ -1,4 +1,5 @@
 import os
+from collections import defaultdict
 from datetime import datetime
 
 import finnhub
@@ -10,6 +11,35 @@ from services.market import _validate
 _ET = pytz.timezone("America/New_York")
 _SERVICE = "stock-analyser"
 _KEY_NAME = "FINNHUB_API_KEY"
+
+# In-memory candle store: ticker -> {date_str -> {minute_str -> {o,h,l,c,v}}}
+_candle_store: dict[str, dict[str, dict[str, dict]]] = defaultdict(lambda: defaultdict(dict))
+
+
+def record_quote(ticker: str, price: float, timestamp: datetime | None = None) -> None:
+    """Fold a live quote into the in-memory 1-minute candle store."""
+    now = timestamp or datetime.now(_ET)
+    date_key = now.strftime("%Y-%m-%d")
+    minute_key = now.strftime("%H:%M")
+
+    bucket = _candle_store[ticker][date_key].get(minute_key)
+    if bucket is None:
+        _candle_store[ticker][date_key][minute_key] = {
+            "time": minute_key,
+            "open": price, "high": price, "low": price, "close": price, "volume": 0,
+        }
+    else:
+        bucket["high"] = max(bucket["high"], price)
+        bucket["low"] = min(bucket["low"], price)
+        bucket["close"] = price
+
+
+def get_candles_for_today(ticker: str) -> list[dict]:
+    """Return today's aggregated 1-minute candles sorted by time."""
+    now = datetime.now(_ET)
+    date_key = now.strftime("%Y-%m-%d")
+    day_data = _candle_store.get(ticker, {}).get(date_key, {})
+    return sorted(day_data.values(), key=lambda c: c["time"])
 
 
 def _get_api_key() -> str:
@@ -43,7 +73,7 @@ def get_quote(ticker: str) -> dict:
     if not q or q.get("c") is None:
         raise HTTPException(status_code=404, detail="No quote data for ticker")
     try:
-        return {
+        result = {
             "price":         q["c"],
             "change":        q.get("d"),
             "changePct":     q.get("dp"),
@@ -53,6 +83,13 @@ def get_quote(ticker: str) -> dict:
             "previousClose": q.get("pc"),
             "timestamp":     q.get("t"),
         }
+        # Feed the price into the intraday candle aggregator
+        now_et = datetime.now(_ET)
+        if now_et.weekday() <= 4:
+            market_open = now_et.replace(hour=9, minute=30, second=0, microsecond=0)
+            if now_et >= market_open:
+                record_quote(t, q["c"], now_et)
+        return result
     except Exception:
         raise HTTPException(status_code=502, detail="Malformed quote response")
 
@@ -69,33 +106,14 @@ def get_intraday(ticker: str) -> list[dict]:
     if now_et < market_open:
         return []
 
-    from_ts = int(market_open.timestamp())
-    to_ts = int(now_et.timestamp())
+    # Seed the store on first request so the chart isn't empty before the first quote poll
+    date_key = now_et.strftime("%Y-%m-%d")
+    if not _candle_store.get(t, {}).get(date_key):
+        try:
+            q = _client().quote(t)
+            if q and q.get("c"):
+                record_quote(t, q["c"], now_et)
+        except Exception:
+            pass
 
-    try:
-        data = _client().stock_candles(t, "1", from_ts, to_ts)
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=502, detail="Intraday data unavailable")
-
-    if not data or data.get("s") == "no_data":
-        return []
-
-    try:
-        candles = []
-        for ts, o, h, l, c, v in zip(
-            data["t"], data["o"], data["h"], data["l"], data["c"], data["v"]
-        ):
-            dt_et = datetime.fromtimestamp(ts, tz=_ET)
-            candles.append({
-                "time":   dt_et.strftime("%H:%M"),
-                "open":   round(float(o), 4),
-                "high":   round(float(h), 4),
-                "low":    round(float(l), 4),
-                "close":  round(float(c), 4),
-                "volume": int(v),
-            })
-        return candles
-    except (KeyError, TypeError):
-        raise HTTPException(status_code=502, detail="Malformed intraday response")
+    return get_candles_for_today(t)

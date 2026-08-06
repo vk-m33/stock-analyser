@@ -6,29 +6,47 @@ import { useIntraday } from '../hooks/useIntraday'
 import { fmtUSD, fmtVolume } from '../utils/format'
 import { AXIS_TICK, AXIS_PROPS } from './ChartPanel'
 
-// SVG candlestick — rendered as a Recharts Bar custom shape
-const CandleShape = (props) => {
-  const { x, width, payload, background } = props
-  if (!payload || !background) return null
+// Factory: closes over the price domain so the shape can map prices → pixels.
+// background.y / background.height give the chart area bounds at render time.
+const makeCandleShape = (domainMin, domainMax) => {
+  return function CandleShape({ x, width, payload, background }) {
+    if (!payload || !background) return null
 
-  const yScale = props.yAxis?.scale
-  if (!yScale) return null
+    const chartTop = background.y
+    const chartH   = background.height
+    const toY = (v) => {
+      if (domainMax === domainMin) return chartTop + chartH / 2
+      return chartTop + chartH - ((v - domainMin) / (domainMax - domainMin)) * chartH
+    }
 
-  const { open, high, low, close } = payload
-  const isUp = close >= open
-  const color = isUp ? '#10b981' : '#ef4444'
+    const { open, high, low, close } = payload
+    const isUp = close >= open
 
-  const toY = (v) => yScale(v)
-  const bodyTop = toY(Math.max(open, close))
-  const bodyBot = toY(Math.min(open, close))
-  const cx = x + width / 2
+    const bodyFill   = isUp ? '#10b981' : '#ef4444'
+    const wickColor  = isUp ? '#10b981' : '#ef4444'
+    const bodyStroke = isUp ? '#059669' : '#dc2626'
 
-  return (
-    <g>
-      <line x1={cx} x2={cx} y1={toY(high)} y2={toY(low)} stroke={color} strokeWidth={1} />
-      <rect x={x + 1} y={bodyTop} width={Math.max(2, width - 2)} height={Math.max(1, bodyBot - bodyTop)} fill={color} fillOpacity={0.9} />
-    </g>
-  )
+    const bodyTop = toY(Math.max(open, close))
+    const bodyBot = toY(Math.min(open, close))
+    const bodyH   = Math.max(2, bodyBot - bodyTop)
+    const bodyW   = Math.max(6, width * 0.8)
+    const bodyX   = x + (width - bodyW) / 2
+    const cx      = x + width / 2
+
+    return (
+      <g>
+        <line x1={cx} x2={cx} y1={toY(high)} y2={bodyTop}        stroke={wickColor} strokeWidth={1.5} />
+        <line x1={cx} x2={cx} y1={bodyTop + bodyH} y2={toY(low)} stroke={wickColor} strokeWidth={1.5} />
+        <rect
+          x={bodyX} y={bodyTop}
+          width={bodyW} height={bodyH}
+          fill={bodyFill} fillOpacity={0.92}
+          stroke={bodyStroke} strokeWidth={1}
+          rx={1}
+        />
+      </g>
+    )
+  }
 }
 
 function CandleTooltip({ active, payload, label }) {
@@ -68,14 +86,18 @@ export default function IntradayChart({ ticker, info, live }) {
   const prices = candles.flatMap((c) => [c.high, c.low]).filter((v) => v != null && isFinite(v))
   const minPrice = prices.length ? prices.reduce((a, b) => Math.min(a, b), prices[0]) : 0
   const maxPrice = prices.length ? prices.reduce((a, b) => Math.max(a, b), prices[0]) : 100
-  const padding = (maxPrice - minPrice) * 0.08 || 1
+  const padding  = (maxPrice - minPrice) * 0.08 || 1
+  const domainMin = minPrice - padding
+  const domainMax = maxPrice + padding
 
-  const labelStep = Math.max(1, Math.floor(candles.length / 6))
+  const labelStep   = Math.max(1, Math.floor(candles.length / 6))
   const tickFormatter = (val, idx) => (idx % labelStep === 0 ? val : '')
 
   const displayPrice = live.price ?? info?.currentPrice ?? null
   const { change, changePct } = live
   const isPositive = change === null || change >= 0
+
+  const CandleShape = makeCandleShape(domainMin, domainMax)
 
   return (
     <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
@@ -115,7 +137,7 @@ export default function IntradayChart({ ticker, info, live }) {
           <ComposedChart data={candles} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" vertical={false} />
             <XAxis dataKey="time" tickFormatter={tickFormatter} tick={AXIS_TICK} {...AXIS_PROPS} />
-            <YAxis yAxisId="price" domain={[minPrice - padding, maxPrice + padding]} tick={AXIS_TICK} {...AXIS_PROPS} tickFormatter={(v) => `$${v.toFixed(0)}`} width={55} />
+            <YAxis yAxisId="price" domain={[domainMin, domainMax]} tick={AXIS_TICK} {...AXIS_PROPS} tickFormatter={(v) => `$${v.toFixed(0)}`} width={55} />
             <YAxis yAxisId="vol" orientation="right" tick={AXIS_TICK} {...AXIS_PROPS} tickFormatter={fmtVolume} width={45} />
             <Tooltip content={<CandleTooltip />} />
             <Bar yAxisId="vol" dataKey="volume" fill="#374151" radius={[2, 2, 0, 0]} opacity={0.5} />
