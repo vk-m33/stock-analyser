@@ -33,7 +33,6 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_BASE_PATH: /stock-analyser/
           VITE_ROUTER_BASENAME: /stock-analyser
-          NODE_ENV: development
 
       - uses: actions/upload-pages-artifact@v3
         with:

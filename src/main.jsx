@@ -26,7 +26,7 @@ function AppRoutes() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.VITE_ROUTER_BASENAME || '/'}>
+    <BrowserRouter basename={__ROUTER_BASENAME__}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/app/*" element={<AppRoutes />} />

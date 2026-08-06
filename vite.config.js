@@ -5,8 +5,12 @@ import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator'
 
 const host = process.env.TAURI_DEV_HOST
 const isProd = process.env.NODE_ENV === 'production'
+const routerBasename = process.env.VITE_ROUTER_BASENAME || '/'
 
 export default defineConfig({
+  define: {
+    __ROUTER_BASENAME__: JSON.stringify(routerBasename),
+  },
   plugins: [
     react(),
     tailwindcss(),
