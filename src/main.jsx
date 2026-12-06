@@ -5,6 +5,7 @@ import './index.css'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { WatchlistProvider } from './context/WatchlistContext.jsx'
 import { PortfolioProvider } from './context/PortfolioContext.jsx'
+import { AlertsProvider } from './context/AlertsContext.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Portfolio from './pages/Portfolio.jsx'
 import Landing from './pages/Landing.jsx'
@@ -14,10 +15,12 @@ function AppRoutes() {
     <ThemeProvider>
       <WatchlistProvider>
         <PortfolioProvider>
-          <Routes>
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/*" element={<Dashboard />} />
-          </Routes>
+          <AlertsProvider>
+            <Routes>
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/*" element={<Dashboard />} />
+            </Routes>
+          </AlertsProvider>
         </PortfolioProvider>
       </WatchlistProvider>
     </ThemeProvider>

@@ -10,6 +10,7 @@ import MetricsGrid from '../components/MetricsGrid'
 import AnalystBar from '../components/AnalystBar'
 import IntradayChart from '../components/IntradayChart'
 import NewsPanel from '../components/NewsPanel'
+import AlertsPanel from '../components/AlertsPanel'
 import { Navbar, LoadingCard, ErrorCard } from '../components/ui'
 
 const TABS = [
@@ -70,7 +71,10 @@ export default function Dashboard() {
       </div>
 
       <div className="flex flex-1 max-w-[1600px] mx-auto w-full px-4 sm:px-6 py-4 gap-5">
-        <Watchlist selected={ticker} onSelect={setTicker} />
+        <div className="w-44 shrink-0">
+          <Watchlist selected={ticker} onSelect={setTicker} />
+          <AlertsPanel ticker={ticker} price={live.loading ? null : live.price} />
+        </div>
 
         <main className="flex-1 min-w-0 space-y-4">
           {!ticker && (
