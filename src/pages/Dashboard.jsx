@@ -9,6 +9,7 @@ import ChartPanel from '../components/ChartPanel'
 import MetricsGrid from '../components/MetricsGrid'
 import AnalystBar from '../components/AnalystBar'
 import IntradayChart from '../components/IntradayChart'
+import NewsPanel from '../components/NewsPanel'
 import { Navbar, LoadingCard, ErrorCard } from '../components/ui'
 
 const TABS = [
@@ -87,6 +88,7 @@ export default function Dashboard() {
                   <ChartPanel history={history} info={info} period={period} onPeriodChange={setPeriod} livePrice={live.price} />
                   <AnalystBar analyst={analyst} />
                   <MetricsGrid info={info} analyst={analyst} />
+                  <NewsPanel ticker={ticker} />
                 </>
               )}
             </>
