@@ -120,7 +120,9 @@ export default function IntradayChart({ ticker, info, live }) {
           </div>
           <p className="text-xs text-gray-500 mt-0.5">{info?.sector} · {info?.industry}</p>
         </div>
-        <p className="text-xs text-gray-600 self-end">1-min candles · today</p>
+        <p className="text-xs text-gray-600 self-end">
+          1-min candles · {candles[0]?.date ?? 'today'}
+        </p>
       </div>
 
       {loading ? (
@@ -130,7 +132,7 @@ export default function IntradayChart({ ticker, info, live }) {
       ) : candles.length === 0 ? (
         <div className="h-[360px] flex flex-col items-center justify-center gap-2 text-gray-500 text-sm">
           <span className="text-3xl">🔔</span>
-          Market is closed — no intraday data for today.
+          No intraday data available for this ticker.
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={360}>

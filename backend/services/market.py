@@ -98,6 +98,32 @@ def _build_analyst(t: str, info: dict) -> dict:
     }
 
 
+def get_last_session_candles(ticker: str) -> list[dict]:
+    """1-minute candles (with volume) for the most recent regular trading session."""
+    t = _validate(ticker)
+    try:
+        df = yf.Ticker(t).history(period="5d", interval="1m")
+    except Exception:
+        raise HTTPException(status_code=502, detail="Market data unavailable")
+    df = df.dropna(subset=["Open", "High", "Low", "Close"])
+    if df.empty:
+        return []
+    session = df.index[-1].date()
+    df = df[[ts.date() == session for ts in df.index]]
+    return [
+        {
+            "time": ts.strftime("%H:%M"),
+            "date": str(session),
+            "open": round(float(row["Open"]), 4),
+            "high": round(float(row["High"]), 4),
+            "low": round(float(row["Low"]), 4),
+            "close": round(float(row["Close"]), 4),
+            "volume": int(row["Volume"]) if not math.isnan(float(row["Volume"])) else 0,
+        }
+        for ts, row in df.iterrows()
+    ]
+
+
 def get_history(ticker: str, period: str = "6mo") -> list[dict]:
     t = _validate(ticker)
     _check_period(period)

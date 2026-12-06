@@ -6,7 +6,7 @@ import finnhub
 import pytz
 from fastapi import HTTPException
 
-from services.market import _validate
+from services.market import _validate, get_last_session_candles
 
 _ET = pytz.timezone("America/New_York")
 _SERVICE = "stock-analyser"
@@ -87,7 +87,8 @@ def get_quote(ticker: str) -> dict:
         now_et = datetime.now(_ET)
         if now_et.weekday() <= 4:
             market_open = now_et.replace(hour=9, minute=30, second=0, microsecond=0)
-            if now_et >= market_open:
+            market_close = now_et.replace(hour=16, minute=0, second=0, microsecond=0)
+            if market_open <= now_et < market_close:
                 record_quote(t, q["c"], now_et)
         return result
     except Exception:
@@ -98,6 +99,27 @@ def get_intraday(ticker: str) -> list[dict]:
     t = _validate(ticker)
     now_et = datetime.now(_ET)
 
+    # yfinance gives real volume and survives backend restarts; after hours it
+    # returns the last completed session instead of an empty chart.
+    try:
+        candles = get_last_session_candles(t)
+    except HTTPException:
+        candles = []
+    if candles:
+        today = now_et.strftime("%Y-%m-%d")
+        if candles[-1]["date"] == today:
+            last = candles[-1]["time"]
+            candles += [
+                {**c, "date": today}
+                for c in get_candles_for_today(t)
+                if last < c["time"] < "16:00"
+            ]
+        return candles
+
+    return _live_candles(t, now_et)
+
+
+def _live_candles(t: str, now_et: datetime) -> list[dict]:
     # Outside Mon–Fri return empty — no intraday data
     if now_et.weekday() > 4:
         return []

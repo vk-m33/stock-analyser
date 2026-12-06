@@ -41,10 +41,10 @@ npm run tauri:build  # release desktop build
 ### Backend (run from `stock-analyser/backend/`)
 ```bash
 pip install -r requirements.txt   # first-time setup (no API keys needed)
-uvicorn main:app --reload         # API at http://localhost:8000
+uvicorn main:app --reload --port 8002   # API at http://localhost:8002
 ```
 
-Health check: `GET http://localhost:8000/health`
+Health check: `GET http://localhost:8002/health`
 
 No test suite. Lint (`oxlint`) is the only automated check.
 
